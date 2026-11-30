@@ -19,6 +19,8 @@ export type Account = {
   scores: Record<string, ScoreEntry>; // "storyId:page"
   quizzes: Record<string, QuizResult>;
   sample: boolean;
+  /** Best stars (1-3) earned per activity, e.g. "story:butit-kulit", "word:aso", "card:card-1". */
+  stars?: Record<string, number>;
 };
 export type User = {
   firstName: string;
@@ -70,6 +72,7 @@ export function sampleAccount(now = Date.now()): Account {
     lessonsDone: 5,
     drafts: [{ id: 'draft-1', title: 'Ang Pusa ni Sam', language: 'Filipino', character: 'Cat', place: 'Home', pages: 3, texts: ['Si Sam ay may pusa.', 'Ang pusa ay puti at malambot.', 'Mahal ni Sam ang kanyang pusa.'] }],
     sample: true,
+    stars: { 'story:butit-kulit': 3, 'word:aso': 1, 'word:gatas': 1 },
   };
 }
 
@@ -116,7 +119,31 @@ export const openStory = (a: Account, id: string, now = Date.now()): Account =>
 export const savePage = (a: Account, id: string, page: number, now = Date.now()): Account =>
   ({ ...a, progress: { ...a.progress, [id]: { ...entry(a, id), page, lastRead: now } } });
 export const finishStory = (a: Account, id: string, stars: number, now = Date.now()): Account =>
-  ({ ...a, progress: { ...a.progress, [id]: { ...entry(a, id), finished: true, stars, lastRead: now } } });
+  awardStars({ ...a, progress: { ...a.progress, [id]: { ...entry(a, id), finished: true, stars, lastRead: now } } }, `story:${id}`, stars);
+
+// Star rewards (defense panel: "needs feedback, like how many stars the system gives a student").
+// Each activity keeps only its best result, so repeating a page cannot farm stars.
+export const awardStars = (a: Account, ref: string, stars: number): Account =>
+  ({ ...a, stars: { ...(a.stars ?? {}), [ref]: Math.max(a.stars?.[ref] ?? 0, Math.min(3, Math.max(1, stars))) } });
+export const totalStars = (a: Account) => Object.values(a.stars ?? {}).reduce((n, x) => n + x, 0);
+export const starBadge = (total: number) => (total >= 40 ? 'Reading Star' : total >= 20 ? 'Super Reader' : total >= 6 ? 'Rising Reader' : 'New Reader');
+
+/**
+ * Rule-based adaptive recommendation (same idea as the website's services/recommend.js):
+ * each story gets points from simple rules and shows the main reason. Not a trained AI model.
+ */
+export function recommendation(a: Account, story: { id: string; language: string; pages: unknown[] }, language: string): { points: number; reason: string } {
+  const p = a.progress[story.id];
+  const reasons: [number, string][] = [];
+  if (p && !p.finished) reasons.push([40, `Finish it! You're on page ${p.page} of ${story.pages.length}`]);
+  if (p?.finished && (p.stars ?? 3) < 3) reasons.push([30, 'Read it again to earn 3 stars']);
+  if (p?.finished && (p.stars ?? 3) >= 3) reasons.push([-50, 'Already finished']);
+  if (!p) reasons.push([20, 'A new story for you']);
+  if (language === 'Bilingual' || story.language === language) reasons.push([10, `In ${story.language}, your language`]);
+  const points = reasons.reduce((n, [x]) => n + x, 0);
+  const best = reasons.filter(([x]) => x > 0).sort((x, y) => y[0] - x[0])[0];
+  return { points, reason: best?.[1] ?? 'Read it again for fun' };
+}
 export const toggleSaved = (a: Account, id: string): Account =>
   ({ ...a, saved: a.saved.includes(id) ? a.saved.filter((x) => x !== id) : [id, ...a.saved] });
 export const recordQuiz = (a: Account, id: string, correct: number, total: number): Account =>
@@ -127,13 +154,13 @@ export const completeLesson = (a: Account): Account => ({ ...a, lessonsDone: a.l
 export const DAILY_SCANS = 5;
 export const today = (now = Date.now()) => new Date(now).toISOString().slice(0, 10);
 export const scansLeft = (a: Account, now = Date.now()) => DAILY_SCANS - (a.scans?.day === today(now) ? a.scans.used : 0);
-export const addCard = (a: Account, card: Omit<MadeCard, 'id' | 'made'>, now = Date.now()): Account => ({
+export const addCard = (a: Account, card: Omit<MadeCard, 'id' | 'made'>, now = Date.now()): Account => awardStars({
   ...a,
   cards: [{ ...card, id: `card-${now}`, made: now }, ...(a.cards ?? [])],
   scans: { day: today(now), used: DAILY_SCANS - scansLeft(a, now) + 1 },
-});
+}, `card:card-${now}`, 1);
 export const practiceWord = (a: Account, word: string): Account =>
-  (a.words ?? []).includes(word) ? a : { ...a, words: [...(a.words ?? []), word] };
+  awardStars((a.words ?? []).includes(word) ? a : { ...a, words: [...(a.words ?? []), word] }, `word:${word.toLowerCase()}`, 1);
 
 // Helpers shared by screens.
 export const isNewReader = (progress: Record<string, Progress>) => !Object.values(progress).some((p) => p.finished);

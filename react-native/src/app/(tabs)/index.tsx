@@ -3,9 +3,9 @@ import { router } from 'expo-router';
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { STORIES, storyById } from '../../content';
 import { useApp } from '../../state/AppState';
-import { continueId, percentRead, scansLeft } from '../../state/model';
+import { continueId, percentRead, recommendation, scansLeft, starBadge, totalStars } from '../../state/model';
 import { PICTURES } from '../../ui/Cover';
-import { Bar, Btn, Card, Page, SectionTitle, StoryCard, type IconName } from '../../ui/kit';
+import { Bar, Btn, Card, Page, SectionTitle, StoryCard, Tag, type IconName } from '../../ui/kit';
 import { C, T } from '../../ui/theme';
 
 const greeting = (h = new Date().getHours()) => (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening');
@@ -21,12 +21,10 @@ export default function Home() {
   const current = storyById(currentId ?? '') ?? STORIES[0];
   const pct = percentRead(current.pages.length, app.account.progress[current.id]);
   const started = pct > 0 && pct < 100;
-  // Recommended: stories in the learner's language that aren't finished yet come first.
+  // Recommended for you: rule-based adaptive scoring (state/model.ts recommendation), each with its reason.
   const lang = app.settings.language;
-  const recommended = [...STORIES].sort((a, b) => score(b) - score(a));
-  function score(s: (typeof STORIES)[number]) {
-    return (lang === 'Bilingual' || s.language === lang ? 2 : 0) + (app.account.progress[s.id]?.finished ? 0 : 1);
-  }
+  const recommended = STORIES.map((s) => ({ story: s, ...recommendation(app.account, s, lang) })).sort((a, b) => b.points - a.points);
+  const stars = totalStars(app.account);
 
   return (
     <Page>
@@ -34,6 +32,10 @@ export default function Home() {
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={T.head(26, C.navy, 'Bold')}>{greeting()}, {app.displayName}!</Text>
           <Text style={[T.body(12, C.orangeText, 'ExtraBold'), st.date]}>{dateLabel()}</Text>
+          <View style={[st.row, { gap: 6, marginTop: 4 }]}>
+            <View style={st.stars}><Ionicons name="star" size={14} color={C.yellow2} /><Text style={T.body(13, C.ink, 'ExtraBold')}>{stars}</Text></View>
+            <Tag text={starBadge(stars)} />
+          </View>
         </View>
         <Image source={PICTURES['teacher-1.png']} style={{ width: 84, height: 84 }} />
       </View>
@@ -49,13 +51,14 @@ export default function Home() {
         <Quick icon="cube" label="AR Storybooks" note="See a story in 3D" color={C.blueBtn} fg={C.white} onPress={() => router.navigate('/ar')} />
       </View>
       <SectionTitle title="Recommended for you" />
+      <Text style={T.body(12, C.muted)}>Picked by simple rules from your reading: unfinished stories, your language and your stars.</Text>
       <FlatList
         horizontal
         data={recommended}
-        keyExtractor={(x) => x.id}
+        keyExtractor={(x) => x.story.id}
         contentContainerStyle={{ gap: 12 }}
         showsHorizontalScrollIndicator={false}
-        renderItem={({ item }) => <StoryCard story={item} />}
+        renderItem={({ item }) => <StoryCard story={item.story} note={item.reason} />}
       />
     </Page>
   );
@@ -74,5 +77,6 @@ function Quick({ icon, label, note, color, fg, onPress }: { icon: IconName; labe
 const st = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   date: { alignSelf: 'flex-start', backgroundColor: C.white, borderWidth: 1.5, borderColor: C.orange, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 4, marginTop: 6, overflow: 'hidden' },
+  stars: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: C.white, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 3 },
   quick: { flex: 1, gap: 4, borderRadius: 22, padding: 14 },
 });

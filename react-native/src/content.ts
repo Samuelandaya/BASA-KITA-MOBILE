@@ -51,6 +51,22 @@ export const DECKS = WEB_DECKS as Deck[];
 export const VOCAB = WEB_VOCAB as Record<string, { pair: string; meaning: string }>;
 export const ALL_CARDS: FlashCard[] = DECKS.flatMap((d) => d.cards);
 
+// DepEd MATATAG Kindergarten Curriculum Guide alignment (defense panel revision).
+// The guide numbers its 46 competencies (no letter codes), so they are cited as "MATATAG K #n".
+// Same mapping as the website's src/data/matatag.js.
+export const MATATAG: Record<string, { theme: string; competencies: string[] }> = {
+  'butit-kulit': {
+    theme: 'Theme 1: Knowing Who We Are and Our Families',
+    competencies: [
+      '#26 Give the correct sequence of events in a local text listened to',
+      '#35 Identify solutions to a problem based on a local text listened to',
+      '#8 Produce the sound of the letter it stands for',
+      '#23 Recognize that sounding off letters form words',
+      '#13 Describe objects based on attributes',
+    ],
+  },
+};
+
 export const storyById = (id: string) => STORIES.find((s) => s.id === id);
 export const cardByWord = (fil: string) => ALL_CARDS.find((c) => c.fil === fil);
 /** Three comprehension questions per story. */

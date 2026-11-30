@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { shownLevel, storyById } from '../../../content';
+import { MATATAG, shownLevel, storyById } from '../../../content';
 import { useApp } from '../../../state/AppState';
 import { percentRead } from '../../../state/model';
 import { Cover } from '../../../ui/Cover';
@@ -39,6 +39,13 @@ export default function StoryDetails() {
       <Text style={T.body(16)}>{story.blurb}</Text>
       {pct > 0 ? <Bar pct={pct} /> : null}
       {story.credit ? <Text style={T.body(13, C.muted, 'Bold')}>{story.credit}</Text> : null}
+      {MATATAG[story.id] ? (
+        <Card color={C.cream2} style={{ gap: 4 }}>
+          <Text style={T.body(13, C.orangeText, 'ExtraBold')}>DepEd MATATAG Kindergarten</Text>
+          <Text style={T.body(13, C.navy, 'Bold')}>{MATATAG[story.id].theme}</Text>
+          {MATATAG[story.id].competencies.map((c) => <Text key={c} style={T.body(12, C.ink)}>• MATATAG K {c}</Text>)}
+        </Card>
+      ) : null}
       <Text style={T.head(22, C.navy, 'Bold')}>Choose your Reading Mode</Text>
       <Card onPress={() => router.push(`/story/${story.id}/read`)} style={st.mode}>
         <View style={[st.modeIcon, { backgroundColor: C.orange }]}><Ionicons name="headset" size={28} color={C.ink} /></View>

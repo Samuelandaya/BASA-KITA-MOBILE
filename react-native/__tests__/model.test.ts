@@ -67,3 +67,27 @@ describe('flashcards', () => {
     expect(a.words).toEqual(['aso']);
   });
 });
+
+describe('stars and rule-based recommendation (defense panel revisions)', () => {
+  it('keeps the best stars per activity and adds them up', () => {
+    let a = M.awardStars(M.EMPTY_ACCOUNT, 'word:aso', 1);
+    a = M.awardStars(a, 'word:aso', 3);
+    a = M.awardStars(a, 'word:aso', 2);
+    a = M.finishStory(a, 'butit-kulit', 3, 0);
+    expect(M.totalStars(a)).toBe(6);
+    expect(M.starBadge(M.totalStars(a))).toBe('Rising Reader');
+  });
+
+  it('gives a star for a new flashcard and a practised word', () => {
+    let a = M.addCard(M.EMPTY_ACCOUNT, { eng: 'Dog', fil: 'Aso', lang: 'English' }, 1);
+    a = M.practiceWord(a, 'aso');
+    expect(M.totalStars(a)).toBe(2);
+  });
+
+  it('explains each recommendation with a reason', () => {
+    const story = { id: 'butit-kulit', language: 'Filipino', pages: new Array(11).fill(0) };
+    expect(M.recommendation(M.EMPTY_ACCOUNT, story, 'Filipino').reason).toBe('A new story for you');
+    const started = M.savePage(M.EMPTY_ACCOUNT, 'butit-kulit', 3, 0);
+    expect(M.recommendation(started, story, 'Filipino').reason).toBe("Finish it! You're on page 3 of 11");
+  });
+});
