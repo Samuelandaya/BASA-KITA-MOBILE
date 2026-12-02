@@ -150,8 +150,8 @@ export const recordQuiz = (a: Account, id: string, correct: number, total: numbe
   ({ ...a, quizzes: { ...a.quizzes, [id]: { correct, total } } });
 export const completeLesson = (a: Account): Account => ({ ...a, lessonsDone: a.lessonsDone + 1 });
 
-// Flashcards (Figure 7): five scans a day.
-export const DAILY_SCANS = 5;
+// Flashcards (Figure 7): ten scans a day (Sam, 2026-12-02).
+export const DAILY_SCANS = 10;
 export const today = (now = Date.now()) => new Date(now).toISOString().slice(0, 10);
 export const scansLeft = (a: Account, now = Date.now()) => DAILY_SCANS - (a.scans?.day === today(now) ? a.scans.used : 0);
 export const addCard = (a: Account, card: Omit<MadeCard, 'id' | 'made'>, now = Date.now()): Account => awardStars({

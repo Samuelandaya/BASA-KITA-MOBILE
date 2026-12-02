@@ -52,14 +52,14 @@ describe('reading progress', () => {
 });
 
 describe('flashcards', () => {
-  it('allows five scans a day and starts again the next day', () => {
+  it('allows ten scans a day and starts again the next day', () => {
     const day1 = Date.UTC(2026, 10, 24, 3);
     let a = M.EMPTY_ACCOUNT;
-    expect(M.scansLeft(a, day1)).toBe(5);
-    for (let i = 0; i < 5; i++) a = M.addCard(a, { fil: 'aso', eng: 'dog', lang: 'Filipino' }, day1 + i);
-    expect(a.cards).toHaveLength(5);
+    expect(M.scansLeft(a, day1)).toBe(10);
+    for (let i = 0; i < 10; i++) a = M.addCard(a, { fil: 'aso', eng: 'dog', lang: 'Filipino' }, day1 + i);
+    expect(a.cards).toHaveLength(10);
     expect(M.scansLeft(a, day1)).toBe(0);
-    expect(M.scansLeft(a, day1 + 24 * 60 * 60 * 1000)).toBe(5);
+    expect(M.scansLeft(a, day1 + 24 * 60 * 60 * 1000)).toBe(10);
   });
 
   it('remembers each practiced word once', () => {
