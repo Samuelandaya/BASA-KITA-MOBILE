@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Switch, Text, View } from 'react-native';
 import { STORIES } from '../../content';
+import { starBadge, totalStars } from '../../state/model';
 import { useApp } from '../../state/AppState';
 import type { Settings } from '../../state/model';
 import { Bar, Btn, Card, Page, Seg } from '../../ui/kit';
@@ -33,6 +34,7 @@ export default function Me() {
         <Bar pct={(finished * 100) / Math.max(1, STORIES.length)} />
         <Stat label="Flashcards made" value={String(app.account.cards?.length ?? 0)} />
         <Stat label="Words practiced" value={String(app.account.words?.length ?? 0)} />
+        <Stat label={`Stars (${starBadge(totalStars(app.account))})`} value={`★ ${totalStars(app.account)}`} />
       </Card>
       <Card>
         <Text style={T.head(20)}>Reading settings</Text>

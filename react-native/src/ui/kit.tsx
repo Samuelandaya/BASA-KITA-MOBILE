@@ -111,6 +111,9 @@ export function StoryCard({ story, note, width = 160 }: { story: Story; note?: s
         <Text style={T.body(12, C.muted)}>{story.language} · {shownLevel(story)} · {story.minutes} min</Text>
         {note ? <Text style={T.body(12, C.orangeText, 'ExtraBold')} numberOfLines={1}>{note}</Text> : null}
         {pct > 0 ? <Bar pct={pct} /> : null}
+        <View style={{ flexDirection: 'row', gap: 1 }} accessibilityLabel={`${app.account.progress[story.id]?.stars ?? 0} of 3 stars`}>
+          {[1, 2, 3].map((i) => <Ionicons key={i} name={i <= (app.account.progress[story.id]?.stars ?? 0) ? 'star' : 'star-outline'} size={14} color={C.yellow2} />)}
+        </View>
       </View>
     </Pressable>
   );

@@ -34,6 +34,10 @@ export default function ArStories() {
           </Card>
         );
       })}
+      <Card color={C.cream2} style={st.row}>
+        <Ionicons name="cloud-offline" size={24} color={C.green} />
+        <Text style={[T.body(13, C.ink), { flex: 1 }]}>Works offline. The 3D books, pictures and sounds are saved inside the app, and the camera tracking runs on the phone, so AR needs no internet.</Text>
+      </Card>
       <Card color={C.paleBlue} style={st.row}>
         <Ionicons name="information-circle" size={24} color={C.blueDark} />
         <Text style={[T.body(13, C.blueDark), { flex: 1 }]}>You need a table or the floor to put the 3D book on.</Text>

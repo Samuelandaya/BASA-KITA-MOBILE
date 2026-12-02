@@ -52,18 +52,43 @@ describe('reading progress', () => {
 });
 
 describe('flashcards', () => {
-  it('allows five scans a day and starts again the next day', () => {
+  it('allows ten scans a day and starts again the next day', () => {
     const day1 = Date.UTC(2026, 10, 24, 3);
     let a = M.EMPTY_ACCOUNT;
-    expect(M.scansLeft(a, day1)).toBe(5);
-    for (let i = 0; i < 5; i++) a = M.addCard(a, { fil: 'aso', eng: 'dog', lang: 'Filipino' }, day1 + i);
-    expect(a.cards).toHaveLength(5);
+    expect(M.scansLeft(a, day1)).toBe(10);
+    for (let i = 0; i < 10; i++) a = M.addCard(a, { fil: 'aso', eng: 'dog', lang: 'Filipino' }, day1 + i);
+    expect(a.cards).toHaveLength(10);
     expect(M.scansLeft(a, day1)).toBe(0);
-    expect(M.scansLeft(a, day1 + 24 * 60 * 60 * 1000)).toBe(5);
+    expect(M.scansLeft(a, day1 + 24 * 60 * 60 * 1000)).toBe(10);
   });
 
   it('remembers each practiced word once', () => {
     const a = M.practiceWord(M.practiceWord(M.EMPTY_ACCOUNT, 'aso'), 'aso');
     expect(a.words).toEqual(['aso']);
+  });
+});
+
+describe('stars and rule-based recommendation (defense panel revisions)', () => {
+  it('keeps the best stars per activity and adds them up', () => {
+    let a = M.awardStars(M.EMPTY_ACCOUNT, 'word:aso', 1);
+    a = M.awardStars(a, 'word:aso', 3);
+    a = M.awardStars(a, 'word:aso', 2);
+    a = M.finishStory(a, 'butit-kulit', 3, 0);
+    expect(M.totalStars(a)).toBe(6);
+    expect(M.starBadge(M.totalStars(a))).toBe('Rising Reader');
+  });
+
+  it('gives stars only for storybooks: none for a new flashcard, one for a practised story word', () => {
+    let a = M.addCard(M.EMPTY_ACCOUNT, { eng: 'Dog', fil: 'Aso', lang: 'English' }, 1);
+    expect(M.totalStars(a)).toBe(0);
+    a = M.practiceWord(a, 'aso');
+    expect(M.totalStars(a)).toBe(1);
+  });
+
+  it('explains each recommendation with a reason', () => {
+    const story = { id: 'butit-kulit', language: 'Filipino', pages: new Array(11).fill(0) };
+    expect(M.recommendation(M.EMPTY_ACCOUNT, story, 'Filipino').reason).toBe('A new story for you');
+    const started = M.savePage(M.EMPTY_ACCOUNT, 'butit-kulit', 3, 0);
+    expect(M.recommendation(started, story, 'Filipino').reason).toBe("Finish it! You're on page 3 of 11");
   });
 });

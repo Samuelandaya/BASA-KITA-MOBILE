@@ -17,6 +17,7 @@ export default function Login() {
 
   const submit = async () => {
     setError('');
+    if (password.length < 8) return setError('Passwords have at least 8 characters.');
     setBusy(true);
     try {
       app.login((await signIn(email, password)) as User);
