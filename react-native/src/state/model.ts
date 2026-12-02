@@ -19,7 +19,7 @@ export type Account = {
   scores: Record<string, ScoreEntry>; // "storyId:page"
   quizzes: Record<string, QuizResult>;
   sample: boolean;
-  /** Best stars (1-3) earned per activity, e.g. "story:butit-kulit", "word:aso", "card:card-1". */
+  /** Best stars (1-3) earned per activity, e.g. "story:butit-kulit", "word:aso" (storybooks only). */
   stars?: Record<string, number>;
 };
 export type User = {
@@ -154,11 +154,12 @@ export const completeLesson = (a: Account): Account => ({ ...a, lessonsDone: a.l
 export const DAILY_SCANS = 10;
 export const today = (now = Date.now()) => new Date(now).toISOString().slice(0, 10);
 export const scansLeft = (a: Account, now = Date.now()) => DAILY_SCANS - (a.scans?.day === today(now) ? a.scans.used : 0);
-export const addCard = (a: Account, card: Omit<MadeCard, 'id' | 'made'>, now = Date.now()): Account => awardStars({
+// Stars are only for storybooks (Sam, 2026-12-02), so a new flashcard gives none.
+export const addCard = (a: Account, card: Omit<MadeCard, 'id' | 'made'>, now = Date.now()): Account => ({
   ...a,
   cards: [{ ...card, id: `card-${now}`, made: now }, ...(a.cards ?? [])],
   scans: { day: today(now), used: DAILY_SCANS - scansLeft(a, now) + 1 },
-}, `card:card-${now}`, 1);
+});
 export const practiceWord = (a: Account, word: string): Account =>
   awardStars((a.words ?? []).includes(word) ? a : { ...a, words: [...(a.words ?? []), word] }, `word:${word.toLowerCase()}`, 1);
 

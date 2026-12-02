@@ -78,10 +78,11 @@ describe('stars and rule-based recommendation (defense panel revisions)', () => 
     expect(M.starBadge(M.totalStars(a))).toBe('Rising Reader');
   });
 
-  it('gives a star for a new flashcard and a practised word', () => {
+  it('gives stars only for storybooks: none for a new flashcard, one for a practised story word', () => {
     let a = M.addCard(M.EMPTY_ACCOUNT, { eng: 'Dog', fil: 'Aso', lang: 'English' }, 1);
+    expect(M.totalStars(a)).toBe(0);
     a = M.practiceWord(a, 'aso');
-    expect(M.totalStars(a)).toBe(2);
+    expect(M.totalStars(a)).toBe(1);
   });
 
   it('explains each recommendation with a reason', () => {
